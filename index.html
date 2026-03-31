@@ -1,0 +1,144 @@
+<!--Amazon Q Initial Prompt:
+Please create a base map from the data in this URL link: https://services.arcgis.com/V6ZHFr6zdgNZuVG0/ArcGIS/rest/services/Coffee_Exports_FeatureToPoin/FeatureServer/0
+Create a proportional symbol map which represents the total coffee exports of each country available in the data.
+Use fields F2019_20__Thousand_60Kg__bag_ to represent total coffee ecports
+Include a basic legened and title bar 
+
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <title>Coffee Export</title>
+
+    <link rel="stylesheet" href="https://js.arcgis.com/4.28/esri/themes/light/main.css" />
+    <script src="https://js.arcgis.com/4.28/"></script>
+
+    <style>
+      html,
+      body,
+      #viewDiv {
+        padding: 0;
+        margin: 0;
+        height: 100%;
+        width: 100%;
+      }
+      .esri-legend {
+        font-size: 11px;
+        max-width: 160px;
+      }
+      .esri-legend__service-label {
+        font-size: 11px;
+      }
+      #info {
+        position: absolute;
+        bottom: 20px;
+        right: 10px;
+        background: white;
+        padding: 10px 14px;
+        font-size: 12px;
+        font-family: sans-serif;
+        max-width: 320px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        z-index: 10;
+      }
+      #title {
+        width: 100%;
+        background: #4a2c0a;
+        color: white;
+        padding: 12px 0;
+        text-align: center;
+        font-size: 20px;
+        font-family: sans-serif;
+        font-weight: bold;
+        box-sizing: border-box;
+        z-index: 10;
+      }
+      #viewDiv {
+        height: calc(100% - 50px);
+        width: 100%;
+      }
+    </style>
+
+    <script>
+      require(["esri/Map", "esri/views/MapView", "esri/layers/FeatureLayer", "esri/widgets/Legend"], (
+        Map,
+        MapView,
+        FeatureLayer,
+        Legend
+      ) => {
+        const defaultSym = {
+          type: "simple-marker",
+          color: [255, 140, 0, 0.8],
+          outline: {
+            color: [180, 90, 0],
+            width: "0.5px"
+          }
+        };
+
+        /*****************************************************************
+         * Set a color visual variable on the renderer. Color visual variables
+         * create continuous ramps that map low data values to weak or
+         * neutral colors and high data values to strong/deep colors. Features
+         * with data values in between the min and max data values are assigned
+         * a color proportionally between the min and max colors.
+         *****************************************************************/
+
+        const renderer = {
+          type: "simple",
+          symbol: defaultSym,
+          label: "Country",
+          visualVariables: [
+            {
+              type: "size",
+              field: "F2019_20__Thousand_60kg__bag_",
+              legendOptions: {
+                title: "In Thousand 60kg Bags"
+              },
+              stops: [
+                { value: 100,   size: 8,  label: "100" },
+                { value: 5000,  size: 28, label: "5,000" },
+                { value: 15000, size: 52, label: "15,000" }
+              ]
+            }
+          ]
+        };
+
+        const povLayer = new FeatureLayer({
+          url: "https://services.arcgis.com/V6ZHFr6zdgNZuVG0/ArcGIS/rest/services/Coffee_Exports_FeatureToPoin/FeatureServer/0",
+          renderer: renderer,
+          title: "Coffee Exports by Country (2019-20)",
+          popupTemplate: {
+            title: "{NAME}",
+            content: "Coffee exports in 2019-20: {F2019_20__Thousand_60kg__bag_} thousand 60kg bags"
+          }
+        });
+
+        const map = new Map({
+          basemap: "streets",
+          layers: [povLayer]
+        });
+
+        const view = new MapView({
+          container: "viewDiv",
+          map: map,
+          center: [20, 10],
+          zoom: 2
+        });
+
+        view.ui.add(
+          new Legend({
+            view: view
+          }),
+          "bottom-left"
+        );
+      });
+    </script>
+  </head>
+
+  <body>
+    <div id="title">Map of Total World Coffee Exports by Country</div>
+    <div id="info">Some countries are excluded because coffee is generally grown in the "Bean Belt" — the tropical region between the Tropics of Cancer and Capricorn. Countries outside this zone have either no significant or not any export data and are not shown.</div>
+    <div id="viewDiv"></div>
+  </body>
+</html>
